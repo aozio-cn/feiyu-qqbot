@@ -2,6 +2,10 @@
 
 一个不依赖 DeepSeek Harness 的独立 QQ 机器人程序。双击就能用，所有数据都在程序文件夹里。
 
+## 下载绿色版
+
+Windows 免安装绿色打包版（含运行时，解压即用）在 [Releases 页面](https://github.com/aozio-cn/feiyu-qqbot/releases) 下载；本仓库只存放源码。
+
 ## 它解决什么问题
 
 官方 QQ 机器人插件（`@tencent-connect/dsh-qqbot`）需要先装上整套 DeepSeek Harness，
