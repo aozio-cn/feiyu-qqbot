@@ -1,0 +1,387 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>肥肥鱼</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 背景光斑：毛玻璃的底色来源 -->
+  <div class="backdrop">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app">
+    <!-- 标题栏 -->
+    <header class="titlebar">
+      <div class="brand">
+        <div class="logo">🐟</div>
+        <div class="brand-text">
+          <h1>肥肥鱼</h1>
+          <p>QQ 机器人桌面版</p>
+        </div>
+      </div>
+      <div class="titlebar-right">
+        <div class="status-pill" id="statusPill">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">未启动</span>
+        </div>
+        <div class="win-buttons">
+          <button class="win-btn" id="btnMin" title="最小化">─</button>
+          <button class="win-btn" id="btnMax" title="最大化">□</button>
+          <button class="win-btn win-close" id="btnClose" title="关闭">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="body">
+      <!-- 侧边导航 -->
+      <nav class="sidebar">
+        <button class="nav-item active" data-tab="run">
+          <span class="nav-icon">▶</span><span>运行</span>
+        </button>
+        <button class="nav-item" data-tab="api">
+          <span class="nav-icon">⚡</span><span>接口</span>
+        </button>
+        <button class="nav-item" data-tab="qq">
+          <span class="nav-icon">💬</span><span>机器人</span>
+        </button>
+        <button class="nav-item" data-tab="prompt">
+          <span class="nav-icon">✦</span><span>人格</span>
+        </button>
+        <button class="nav-item" data-tab="context">
+          <span class="nav-icon">◈</span><span>上下文</span>
+        </button>
+        <button class="nav-item" data-tab="plugins">
+          <span class="nav-icon">🧩</span><span>插件</span>
+        </button>
+        <button class="nav-item" data-tab="sessions">
+          <span class="nav-icon">🗂</span><span>记录</span>
+        </button>
+      </nav>
+
+      <!-- 内容区 -->
+      <main class="content">
+        <!-- 运行 -->
+        <section class="panel active" id="tab-run">
+          <div class="hero-card glass">
+            <div class="hero-left">
+              <div class="hero-emoji" id="heroEmoji">🐟</div>
+              <div>
+                <h2 id="heroTitle">准备就绪</h2>
+                <p id="heroSub">填好接口和机器人信息，点下面的按钮开始。</p>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-big" id="btnToggle">开始运行</button>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat glass">
+              <span class="stat-label">收到消息</span>
+              <strong id="statIn">0</strong>
+            </div>
+            <div class="stat glass">
+              <span class="stat-label">已回复</span>
+              <strong id="statOut">0</strong>
+            </div>
+            <div class="stat glass">
+              <span class="stat-label">消耗 token</span>
+              <strong id="statTokens">0</strong>
+            </div>
+            <div class="stat glass">
+              <span class="stat-label">运行时长</span>
+              <strong id="statUptime">—</strong>
+            </div>
+          </div>
+
+          <div class="glass log-card">
+            <div class="card-head">
+              <h3>运行日志</h3>
+              <button class="btn btn-ghost btn-sm" id="btnClearLog">清空</button>
+            </div>
+            <div class="log-body" id="logBody"></div>
+          </div>
+
+          <div class="glass card section-gap">
+            <div class="card-head">
+              <h3>启动与退出</h3>
+            </div>
+            <div class="switch-row no-border">
+              <div>
+                <strong>开机自动启动</strong>
+                <span class="field-note">登录 Windows 后自动打开，并在后台自动连接机器人</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="autoStart" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="glass-inner">
+              <p class="tip">
+                点右上角的 <strong>✕</strong> 不会退出程序，而是收进右下角托盘，机器人继续在线。<br />
+                要真正退出，请右键托盘图标选「退出」。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 接口 -->
+        <section class="panel" id="tab-api">
+          <div class="glass card">
+            <div class="card-head">
+              <h3>模型接口</h3>
+              <span class="hint">任意 OpenAI 兼容接口</span>
+            </div>
+
+            <div class="preset-grid" id="presetGrid"></div>
+
+            <div class="field">
+              <label>接口地址</label>
+              <input id="apiBaseUrl" placeholder="https://api.deepseek.com" spellcheck="false" />
+              <span class="field-note">填到域名即可，程序会自动补 /chat/completions</span>
+            </div>
+
+            <div class="field">
+              <label>API Key</label>
+              <div class="input-row">
+                <input id="apiKey" type="password" placeholder="sk-..." spellcheck="false" />
+                <button class="btn btn-ghost btn-sm" id="btnRevealKey" type="button">显示</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>模型名称</label>
+              <input id="apiModel" placeholder="deepseek-flash" spellcheck="false" list="modelList" />
+              <datalist id="modelList"></datalist>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label>温度</label>
+                <input id="apiTemp" type="number" min="0" max="2" step="0.1" />
+                <span class="field-note">越大越活泼，聊天建议 0.7</span>
+              </div>
+              <div class="field">
+                <label>最大回复长度 (token)</label>
+                <input id="apiMaxTokens" type="number" min="64" step="64" />
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" id="btnTestApi">测试连接</button>
+              <span class="result" id="apiResult"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 机器人 -->
+        <section class="panel" id="tab-qq">
+          <div class="glass card">
+            <div class="card-head">
+              <h3>QQ 机器人</h3>
+              <span class="hint">在 q.qq.com 创建机器人获取</span>
+            </div>
+
+            <div class="field">
+              <label>AppID</label>
+              <input id="qqAppId" placeholder="例如 1234567890" spellcheck="false" />
+            </div>
+
+            <div class="field">
+              <label>AppSecret</label>
+              <div class="input-row">
+                <input id="qqAppSecret" type="password" placeholder="机器人密钥" spellcheck="false" />
+                <button class="btn btn-ghost btn-sm" id="btnRevealSecret" type="button">显示</button>
+              </div>
+            </div>
+
+            <div class="switch-row">
+              <div>
+                <strong>群里需要 @ 才回复</strong>
+                <span class="field-note">关闭后群里每句话都会触发</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="qqRequireMention" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label>单条回复长度上限</label>
+              <input id="qqMaxReplyChars" type="number" min="200" step="100" />
+              <span class="field-note">超长会自动分段发送</span>
+            </div>
+
+            <div class="field">
+              <label>私聊白名单</label>
+              <textarea id="qqAllowC2C" rows="2" placeholder="留空表示所有人都能用；填 openid，每行一个"></textarea>
+              <span class="field-note">不知道自己的 openid？启动后给机器人发任意消息，日志里会显示。</span>
+            </div>
+
+            <div class="field">
+              <label>群白名单</label>
+              <textarea id="qqAllowGroups" rows="2" placeholder="留空表示所有群都能用；填群 openid，每行一个"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 人格 -->
+        <section class="panel" id="tab-prompt">
+          <div class="glass card">
+            <div class="card-head">
+              <h3>机器人人格</h3>
+              <button class="btn btn-ghost btn-sm" id="btnResetPrompt">恢复默认</button>
+            </div>
+            <div class="field">
+              <label>系统提示词</label>
+              <textarea id="promptSystem" rows="12" placeholder="描述机器人是谁、怎么说话…"></textarea>
+              <span class="field-note">这是机器人的人格核心，每次对话都会带上。</span>
+            </div>
+            <div class="field">
+              <label>群聊额外提示词（可选）</label>
+              <textarea id="promptGroup" rows="4" placeholder="只在群聊里追加的规则，比如说话更简短"></textarea>
+            </div>
+
+            <div class="voice-row">
+              <div>
+                <strong>语音回复</strong>
+                <span class="field-note">开启后机器人能听懂你发的语音</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="mediaVoice" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="field">
+              <label>语音音色</label>
+              <select id="mediaVoiceId">
+                <option value="stella">海星（女声，默认）</option>
+                <option value="tide">暗潮（男声）</option>
+              </select>
+            </div>
+            <div class="voice-row">
+              <div>
+                <strong>图片理解</strong>
+                <span class="field-note">开启后机器人能看懂你发的图片</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="mediaVision" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 上下文 -->
+        <section class="panel" id="tab-context">
+          <div class="glass card">
+            <div class="card-head">
+              <h3>上下文与记忆</h3>
+              <span class="hint">决定机器人能记住多久</span>
+            </div>
+
+            <div class="field">
+              <label>记住最近 <span id="turnsValue" class="accent">12</span> 轮对话</label>
+              <input type="range" id="contextTurns" min="0" max="60" step="1" />
+              <span class="field-note">一问一答算一轮。设成 0 就是每句话都当新的开始，最省钱。</span>
+            </div>
+
+            <div class="field">
+              <label>单条消息最多保留字数</label>
+              <input id="contextMaxChars" type="number" min="100" step="100" />
+              <span class="field-note">很长的消息会被截断后再带进上下文，避免浪费 token。</span>
+            </div>
+
+            <div class="glass-inner">
+              <p class="tip">
+                <strong>小提示</strong><br />
+                上下文不是越多越好。聊天建议 10~20 轮，能记住刚才的话题就够了。
+                想要机器人彻底忘掉之前的话，去「记录」里清空对应会话。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 插件 -->
+        <section class="panel" id="tab-plugins">
+          <div class="glass card">
+            <div class="card-head">
+              <h3>插件</h3>
+              <button class="btn btn-primary btn-sm" id="btnImportPlugin">导入本地插件</button>
+            </div>
+            <p class="hint-block">
+              插件是 .js 文件，可以扩展机器人的能力。内置的「图片理解」已经让机器人能看懂图片。
+            </p>
+            <div class="plugin-list" id="pluginList"></div>
+          </div>
+
+          <div class="glass card">
+            <div class="card-head"><h3>怎么写插件</h3></div>
+            <pre class="code-block">export default {
+  name: '我的插件',
+  description: '这个插件做什么',
+  version: '1.0.0',
+
+  // 消息发给模型之前（可改写）
+  async beforeRequest(context) {
+    // context.text   用户说的话
+    // context.images 图片数组
+    // context.notes  附加给模型的提示
+  },
+
+  // 回复发出去之前（返回字符串则替换）
+  async beforeReply(context) {
+    return context.text
+  },
+}</pre>
+          </div>
+        </section>
+
+        <!-- 记录 -->
+        <section class="panel" id="tab-sessions">
+          <div class="glass card">
+            <div class="card-head">
+              <h3>存储占用</h3>
+              <button class="btn btn-ghost btn-sm" id="btnOpenData">打开数据文件夹</button>
+            </div>
+            <div class="usage-grid">
+              <div class="usage-item">
+                <span>聊天记录</span>
+                <strong id="usageSessions">—</strong>
+              </div>
+              <div class="usage-item">
+                <span>语音/图片缓存</span>
+                <strong id="usageMedia">—</strong>
+              </div>
+              <div class="usage-item">
+                <span>合计</span>
+                <strong id="usageTotal">—</strong>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost btn-sm" id="btnCleanMedia">清理语音图片缓存</button>
+              <span class="field-note">不影响聊天记录</span>
+            </div>
+          </div>
+
+          <div class="glass card">
+            <div class="card-head">
+              <h3>聊天记录</h3>
+              <button class="btn btn-ghost btn-sm" id="btnRefreshSessions">刷新</button>
+            </div>
+            <div class="session-list" id="sessionList"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 底部保存提示 -->
+    <div class="save-toast" id="saveToast">已保存</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
